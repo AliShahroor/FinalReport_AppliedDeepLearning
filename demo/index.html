@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EviRAG presentation demo</title>
+  <style>
+    :root { --ink:#102a43; --muted:#52606d; --line:#d9e2ec; --blue:#2f6f9f; --teal:#2d8176; --gold:#d89b32; --paper:#f7fafc; }
+    * { box-sizing:border-box; }
+    body { margin:0; color:var(--ink); background:linear-gradient(145deg,#f7fafc,#eef5f7); font-family:Inter,ui-sans-serif,system-ui,-apple-system,sans-serif; }
+    .shell { max-width:1180px; min-height:100vh; margin:auto; padding:28px 34px 36px; display:grid; grid-template-rows:auto 1fr auto; gap:22px; }
+    header { display:flex; justify-content:space-between; align-items:end; border-bottom:1px solid var(--line); padding-bottom:16px; }
+    h1 { margin:0; font-size:clamp(28px,4vw,48px); letter-spacing:-.02em; }
+    .eyebrow { margin:0 0 6px; color:var(--teal); font-size:12px; font-weight:800; letter-spacing:.14em; text-transform:uppercase; }
+    .counter { color:var(--muted); font-weight:700; }
+    main { display:grid; grid-template-columns:minmax(0,1.25fr) minmax(280px,.75fr); gap:28px; align-items:stretch; }
+    .stage { position:relative; min-height:520px; overflow:hidden; border:1px solid var(--line); background:#fff; box-shadow:0 18px 45px rgba(16,42,67,.08); }
+    .stage:before { content:""; position:absolute; inset:0 0 auto; height:7px; background:linear-gradient(90deg,var(--blue),var(--teal)); }
+    .stage-inner { height:100%; padding:56px 54px 44px; display:flex; flex-direction:column; justify-content:center; }
+    .step-title { margin:0 0 14px; font-size:clamp(27px,3.3vw,44px); line-height:1.08; }
+    .step-copy { max-width:650px; margin:0; color:var(--muted); font-size:clamp(16px,1.6vw,21px); line-height:1.55; }
+    .visual { min-height:220px; margin:28px 0 0; display:flex; align-items:center; justify-content:center; }
+    .flow { width:100%; display:grid; grid-template-columns:repeat(4,1fr); gap:10px; align-items:center; }
+    .node { position:relative; min-height:94px; padding:16px 10px; display:flex; align-items:center; justify-content:center; text-align:center; border:1px solid #b9c9d6; background:#f8fbfd; font-weight:800; }
+    .node.active { border-color:var(--teal); background:#e8f5f2; box-shadow:0 0 0 4px rgba(45,129,118,.12); animation:pulse 1.8s ease-in-out infinite; }
+    .node.gold { border-color:#e5c17b; background:#fff7e8; }
+    .arrow { color:var(--blue); font-size:28px; text-align:center; }
+    .paper-stack { display:flex; gap:10px; align-items:center; }
+    .paper { width:92px; height:122px; padding:15px 10px; background:#fff; border:1px solid #b9c9d6; box-shadow:5px 5px 0 #d8e3eb; font-size:10px; line-height:1.6; }
+    .paper b { display:block; height:8px; margin-bottom:10px; background:#9fb3c8; }
+    .question { max-width:440px; padding:22px 24px; border-left:5px solid var(--gold); background:#fff7e8; font-size:20px; line-height:1.45; }
+    pre { width:100%; margin:0; padding:22px; overflow:auto; background:#102a43; color:#d9f2ec; font:14px/1.7 ui-monospace,SFMono-Regular,Menlo,monospace; }
+    .metrics { width:100%; display:grid; gap:14px; }
+    .metric { display:grid; grid-template-columns:150px 1fr 64px; gap:12px; align-items:center; font-size:14px; }
+    .bar { height:15px; background:#e8eef3; overflow:hidden; }
+    .bar span { display:block; height:100%; background:linear-gradient(90deg,var(--blue),var(--teal)); transform-origin:left; animation:grow .9s ease both; }
+    aside { display:flex; flex-direction:column; justify-content:center; }
+    .talking-point { padding:24px; border-left:4px solid var(--gold); background:#fff; box-shadow:0 12px 30px rgba(16,42,67,.06); }
+    .talking-point h2 { margin:0 0 10px; font-size:18px; }
+    .talking-point p { margin:0; color:var(--muted); font-size:16px; line-height:1.6; }
+    footer { display:flex; justify-content:space-between; align-items:center; gap:16px; }
+    .controls { display:flex; gap:10px; }
+    button { border:1px solid #9fb3c8; border-radius:4px; background:#fff; color:var(--ink); padding:11px 17px; font:700 14px inherit; cursor:pointer; }
+    button:hover { border-color:var(--teal); background:#e8f5f2; }
+    .progress { flex:1; height:6px; background:#d9e2ec; }
+    .progress span { display:block; height:100%; background:var(--teal); transition:width .35s ease; }
+    @keyframes pulse { 50% { transform:translateY(-5px); } }
+    @keyframes grow { from { transform:scaleX(0); } }
+    @media (max-width:800px) { .shell { padding:22px 18px; } main { grid-template-columns:1fr; } .stage { min-height:570px; } .stage-inner { padding:44px 28px 30px; } .flow { grid-template-columns:1fr 28px 1fr; } .flow .arrow:nth-child(4) { display:none; } .metric { grid-template-columns:115px 1fr 54px; } }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header>
+      <div><p class="eyebrow">Applied Deep Learning project</p><h1>EviRAG</h1></div>
+      <div class="counter" id="counter">1 / 7</div>
+    </header>
+    <main>
+      <section class="stage"><div class="stage-inner" id="stage"></div></section>
+      <aside><div class="talking-point"><h2>What to say</h2><p id="talk"></p></div></aside>
+    </main>
+    <footer>
+      <div class="controls"><button id="prev">Previous</button><button id="next">Next</button><button id="play">Auto-play</button></div>
+      <div class="progress"><span id="progress"></span></div>
+    </footer>
+  </div>
+  <script>
+    const steps = [
+      { title:'The question arrives', copy:'The system receives a scientific question, an expected unit, and a collection of research papers.', visual:'<div class="question">How much electricity did training the model consume?</div>', talk:'Start with the problem: a fluent answer is not enough. We need the right value and evidence that supports it.' },
+      { title:'Find candidate evidence', copy:'BM25 finds passages with matching terms. Dense retrieval finds passages with similar meaning.', visual:'<div class="flow"><div class="node active">BM25<br>lexical</div><div class="arrow">+</div><div class="node active">Dense<br>semantic</div><div class="node">Candidate<br>passages</div></div>', talk:'These two retrieval views make different mistakes. Combining them gives the system a wider search.' },
+      { title:'Fuse and rerank', copy:'Reciprocal-rank fusion combines the candidate lists. A neural reranker then scores each question–passage pair.', visual:'<div class="flow"><div class="node gold">BM25 list</div><div class="arrow">→</div><div class="node active">Rank fusion<br>+ reranker</div><div class="node">Top-k<br>evidence</div></div>', talk:'The reranker is where the system decides which passages deserve the generator’s limited attention.' },
+      { title:'Generate a structured answer', copy:'The generator receives only the compact evidence set and must return a fixed JSON record.', visual:'<pre>{\n  "answer_value": "103.5",\n  "answer_unit": "MWh",\n  "ref_id": ["dodge2022"],\n  "support": "Table 2"\n}</pre>', talk:'A fixed schema makes the output measurable. We can check each field instead of treating the response as one block of text.' },
+      { title:'Validate before scoring', copy:'Deterministic checks verify citations, units, numeric formats, abstention, and unsupported references.', visual:'<div class="flow"><div class="node active">Schema</div><div class="node active">Units</div><div class="node active">Citations</div><div class="node gold">Validated<br>answer</div></div>', talk:'This final layer catches formatting and grounding failures without asking another model to decide whether the answer looks convincing.' },
+      { title:'Test transfer', copy:'We evaluate the idea beyond the original benchmark while preserving each dataset’s own task and metric.', visual:'<div class="metrics"><div class="metric"><b>WattBot 2025</b><div class="bar"><span style="width:78.6%"></span></div><strong>.786</strong></div><div class="metric"><b>SciFact R@1</b><div class="bar"><span style="width:82.77%"></span></div><strong>82.77%</strong></div><div class="metric"><b>QASPER answer</b><div class="bar"><span style="width:45.8%"></span></div><strong>.458</strong></div></div>', talk:'The results transfer, but not perfectly. That is a useful scientific finding: retrieval transfers more easily than answer formatting and full-paper reasoning.' },
+      { title:'The result', copy:'EviRAG reached a public Kaggle score of 0.966 and ranked first of 26 teams. The code, saved outputs, and evaluation scripts are reproducible without API credentials.', visual:'<div class="flow"><div class="node gold">0.966<br>Kaggle</div><div class="arrow">→</div><div class="node active">1st / 26</div><div class="node">Reproducible<br>code</div></div>', talk:'End with the balanced claim: evidence control improves reliability, but the transfer results also show where the method still needs work.' }
+    ];
+    let index=0, timer=null;
+    const stage=document.getElementById('stage'), talk=document.getElementById('talk'), counter=document.getElementById('counter'), progress=document.getElementById('progress');
+    function render(){ const s=steps[index]; stage.innerHTML=`<h2 class="step-title">${s.title}</h2><p class="step-copy">${s.copy}</p><div class="visual">${s.visual}</div>`; talk.textContent=s.talk; counter.textContent=`${index+1} / ${steps.length}`; progress.style.width=`${((index+1)/steps.length)*100}%`; }
+    function move(delta){ index=(index+delta+steps.length)%steps.length; render(); }
+    document.getElementById('prev').onclick=()=>move(-1); document.getElementById('next').onclick=()=>move(1);
+    document.getElementById('play').onclick=()=>{ if(timer){ clearInterval(timer); timer=null; document.getElementById('play').textContent='Auto-play'; } else { timer=setInterval(()=>move(1),5500); document.getElementById('play').textContent='Pause'; } };
+    document.addEventListener('keydown',e=>{ if(e.key==='ArrowRight'||e.key===' '){e.preventDefault();move(1)} if(e.key==='ArrowLeft')move(-1); });
+    render();
+  </script>
+</body>
+</html>

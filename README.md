@@ -23,6 +23,7 @@ Ali Shahroor and Mohammed Al-Ani contributed equally.
 - `code/README.md`: no-API reproduction instructions and API/Kaggle boundaries.
 - `code/reproducibility_check.py`: one-command no-API smoke test.
 - `code/evirag_reproducibility_check.ipynb`: executed notebook version of the same check.
+- `demo/index.html`: API-free animated, step-by-step presentation demo for the oral presentation.
 
 ## Compile
 
