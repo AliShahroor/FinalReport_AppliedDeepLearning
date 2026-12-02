@@ -123,6 +123,24 @@ SciFact & 70.20 & 68.28 & \textbf{82.77} \\
 \label{tab:retrieval}
 \end{table}
 
+Table~\ref{tab:generalization} summarizes the transfer experiments at a glance. The metrics are intentionally reported in their native forms: WattBot uses its joint answer-and-citation score, SciFact is retrieval-only, and QASPER uses its official answer/evidence scorer.
+
+\begin{table*}[t]
+\centering
+\scriptsize
+\begin{tabular}{p{1.2cm}p{2.8cm}p{0.9cm}p{3.8cm}p{4.4cm}}
+\toprule
+Dataset & Task & Size & Evaluation & Result \\
+\midrule
+WattBot 2025 & Cross-year scientific QA & 41 questions & WattBot score; reranked retrieval & 0.731 raw $\rightarrow$ \textbf{0.786} after normalization; Recall@1 80.77\% \\
+SciFact & Scientific claim evidence retrieval & 188 claims / 5,183 documents & Retrieval-only Recall@1 & 70.21\% BM25 $\rightarrow$ \textbf{82.77\%} with reranking \\
+QASPER & Full-paper information-seeking QA & 1,005 questions / 281 papers & Official QASPER scorer; text evidence only & Answer F1 \textbf{0.458}; Evidence F1 \textbf{0.530}; BM25 R@1/R@5/R@10 = 23.62/62.46/78.75\% \\
+\bottomrule
+\end{tabular}
+\caption{Generalization summary. Results are not directly comparable across datasets because the tasks and scoring contracts differ. QASPER uses a separate structured adapter rather than the WattBot output schema.}
+\label{tab:generalization}
+\end{table*}
+
 \begin{figure}[t]
 \centering
 \includegraphics[width=\columnwidth]{figures/retrieval_r1.pdf}

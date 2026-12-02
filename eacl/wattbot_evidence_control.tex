@@ -113,6 +113,24 @@ SciFact & 70.20 & 68.28 & \textbf{82.77} \\
 \label{tab:retrieval}
 \end{table}
 
+Table~\ref{tab:generalization} summarizes the transfer experiments. We retain each dataset's native task and metric rather than collapsing retrieval-only and end-to-end QA results into one number.
+
+\begin{table*}[t]
+\centering
+\scriptsize
+\begin{tabular}{p{1.2cm}p{2.8cm}p{0.9cm}p{3.8cm}p{4.4cm}}
+\toprule
+Dataset & Task & Size & Evaluation & Result \\
+\midrule
+WattBot 2025 & Cross-year scientific QA & 41 questions & WattBot score; reranked retrieval & 0.731 raw $\rightarrow$ \textbf{0.786} after normalization; Recall@1 80.77\% \\
+SciFact & Scientific claim evidence retrieval & 188 claims / 5,183 documents & Retrieval-only Recall@1 & 70.21\% BM25 $\rightarrow$ \textbf{82.77\%} with reranking \\
+QASPER & Full-paper information-seeking QA & 1,005 questions / 281 papers & BM25 paragraph retrieval; text-only transfer diagnostic & BM25 R@1/R@5/R@10 = 23.62/62.46/78.75\% \\
+\bottomrule
+\end{tabular}
+\caption{Transfer summary. Metrics are native to each dataset and are not directly comparable. QASPER is retrieval-only in this anonymous workshop version.}
+\label{tab:generalization}
+\end{table*}
+
 \begin{figure}[t]
 \centering
 \includegraphics[width=\columnwidth]{figures/retrieval_r1.pdf}
