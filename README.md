@@ -52,6 +52,27 @@ The check is deliberately API-free and should print `EviRAG no-API reproducibili
 
 The same verification is available as an executed [Jupyter notebook](https://github.com/AliShahroor/FinalReport_AppliedDeepLearning/blob/main/code/evirag_reproducibility_check.ipynb).
 
+### QASPER transfer evaluation
+
+The repository also includes the QASPER transfer adapter and the official AllenAI
+evaluator. The saved development-set result is Answer F1 `0.458` and Evidence F1
+`0.530` in text-evidence-only mode over 1,005 questions. This is a separate
+QASPER-format evaluation: SciFact remains retrieval-only, while QASPER uses its
+own structured answer format and scorer. The saved outputs are in
+[`code/results/`](code/results/), and the evaluator is in
+[`code/pipeline/`](code/pipeline/).
+
+To reproduce scoring from saved predictions without an API key:
+
+```bash
+python3 code/pipeline/evaluate_qasper_official.py \
+  --gold /path/to/qasper-dev-v0.3.json \
+  --predictions /path/to/predictions.jsonl \
+  --official-evaluator code/pipeline/qasper_official_evaluator.py \
+  --output /tmp/qasper_results.json \
+  --text-evidence-only
+```
+
 ## Scope and limitations
 
-The main evaluation is English scientific QA about AI infrastructure and environmental impact. WattBot 2025 is a small 41-question transfer set, while SciFact and QASPER are retrieval-focused transfer diagnostics rather than full WattBot evaluations. The Kaggle test labels are hidden, so the public score cannot be reproduced locally. Hosted-model calls are optional and require the user's own credentials; the saved no-API outputs and deterministic scorers are the reproducibility path. Results should therefore be read as evidence for this benchmark and transfer setup, not as a universal guarantee across domains, languages, or model families.
+The main evaluation is English scientific QA about AI infrastructure and environmental impact. WattBot 2025 is a small 41-question transfer set. SciFact is a retrieval-only diagnostic; QASPER is a full-paper transfer experiment using a QASPER-specific text-only adapter and official scoring, not the WattBot schema. The Kaggle test labels are hidden, so the public score cannot be reproduced locally. Hosted-model calls are optional and require the user's own credentials; the saved no-API outputs and deterministic scorers are the reproducibility path. Results should therefore be read as evidence for this benchmark and transfer setup, not as a universal guarantee across domains, languages, or model families.

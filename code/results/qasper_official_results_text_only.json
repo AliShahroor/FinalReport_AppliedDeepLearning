@@ -1,0 +1,13 @@
+{
+  "Answer F1": 0.45806715911277335,
+  "Answer F1 by type": {
+    "extractive": 0.4536851878392617,
+    "abstractive": 0.25339839187258123,
+    "boolean": 0.6486486486486487,
+    "none": 0.76
+  },
+  "Evidence F1": 0.5297974885995798,
+  "Missing predictions": 0,
+  "prediction_records": 1005,
+  "evidence_mapping": "paragraph IDs mapped to original QASPER paragraph text"
+}
