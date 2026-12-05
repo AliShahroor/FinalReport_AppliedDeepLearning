@@ -38,6 +38,8 @@ pdflatex -interaction=nonstopmode main.tex
 
 The public WattBot 2026 result reported in the paper is the blind Kaggle score; local development and transfer experiments are reported separately.
 
+For provenance, the repository also preserves an archived [WattBot 2026 leaderboard snapshot from 5 December 2026](figures/wattbot2026_leaderboard_snapshot_2026-12-05.png). It records the later public competition state and is provided as supplementary evidence, not as a replacement for the recorded `0.966` public score.
+
 The university report is also being prepared as an anonymous submission to the [EACL 2027 Student Research Workshop](https://2027.eacl.org/calls/srw/). This is a preparation statement only; it should be changed to a submission statement after an OpenReview receipt is received.
 
 ## Run the code
