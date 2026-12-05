@@ -276,30 +276,36 @@ Range/unit normalization & .732 & .843 & .767 \\
 \end{table}
 
 \subsection{Blind Kaggle Result}
-The best WattBot 2026 candidate obtained a public Kaggle score of \textbf{0.966}. The public leaderboard places EviRAG \textbf{1st of 26 teams}. The leaderboard uses approximately 56\% of the test data; the remaining 44\% determines the final standings. This rank is reported as the public Kaggle result, not as a guarantee of the hidden split.
+The best WattBot 2026 candidate obtained a recorded public Kaggle score of
+\textbf{0.966} under the competition's joint answer-and-citation metric. The
+public leaderboard used approximately 56\% of the test data; the remaining
+44\% was reserved for the final evaluation. We therefore report the score as
+the external benchmark result and do not infer a final rank from the public
+snapshot.
 
 \begin{table}[t]
 \centering
 \small
-\begin{tabular}{clc}
+\begin{tabular}{lc}
 \toprule
-Rank & Team & Public score \\
+Reported quantity & Result \\
 \midrule
-1 & EviRAG & \textbf{0.966} \\
-2 & Adora Tran & 0.964 \\
-3 & dongdong xue8 & 0.963 \\
-4 & David Zhang 1029 & 0.949 \\
-5 & zzda75 & 0.942 \\
+WattBot 2026 public score & \textbf{0.966} \\
+Public evaluation fraction & approximately 56\% \\
+Final evaluation fraction & approximately 44\% \\
 \bottomrule
 \end{tabular}
-\caption{Top of the WattBot 2026 public leaderboard at the time of writing. EviRAG is ranked first of 26 teams.}
+\caption{Kaggle result reported in this study. The score is public-test
+performance; the competition's final evaluation uses a separate private split.}
 \label{tab:leaderboard}
 \end{table}
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=\columnwidth]{figures/kaggle_leaderboard.png}
-\caption{Public WattBot 2026 leaderboard showing EviRAG ranked first of 26 teams with 0.966.}
+\caption{Archived public WattBot 2026 leaderboard snapshot associated with the
+recorded 0.966 score. It is included as historical evidence of the benchmark
+submission, not as a claim about the current final ranking.}
 \label{fig:kaggle}
 \end{figure}
 
@@ -342,7 +348,10 @@ The evaluation is primarily English and focuses on scientific questions about AI
 \label{sec:conclusion}
 We presented an evidence-controlled RAG pipeline for precision-critical scientific QA. The pipeline combines lexical and neural retrieval, neural reranking, structured generation, citation validation, abstention, deterministic normalization, and an explicit evidence budget. It achieved a public WattBot 2026 score of 0.966, transferred to WattBot 2025 with an end-to-end score of 0.786 after conservative normalization, and reached 0.761 on the source-disjoint top-three evidence condition. The central lesson is simple: improving reliability is not only a matter of selecting a larger generator. Retrieving the right evidence, limiting irrelevant context, preserving a valid output structure, and checking units and citations are separate engineering and research problems.
 
-For the course submission, the reported result is: \textbf{EviRAG, 1st of 26 teams, public score 0.966}. The submitted code should include the saved retrieval files, model configuration, normalization script, validator, and instructions for running the local evaluation without private API credentials.
+For the course submission, the reported result is: \textbf{EviRAG, public
+WattBot 2026 score 0.966}. The submitted code should include the saved
+retrieval files, model configuration, normalization script, validator, and
+instructions for running the local evaluation without private API credentials.
 
 A manuscript based on this project has been prepared for submission to the EACL 2027 Student Research Workshop. The workshop version is anonymous and uses the ACL format; this course report retains the full author and affiliation information.
 
