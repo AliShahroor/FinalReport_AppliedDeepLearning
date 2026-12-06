@@ -25,6 +25,16 @@ Ali Shahroor and Mohammed Al-Ani contributed equally.
 - `code/evirag_reproducibility_check.ipynb`: executed notebook version of the same check.
 - `demo/index.html`: API-free animated, step-by-step presentation demo for the oral presentation.
 
+## Presentation deck
+
+- [EviRAG Slidesgo edited working deck](EviRAG_Slidesgo_Edited_Working_Deck.pptx)
+- [Google Slides working copy](https://docs.google.com/presentation/d/1vBOTW1zYI3NryFcEKzxuagAP8AhHBUUpiUZxp-2CdrU/edit)
+
+The deck keeps the original Slidesgo attribution and resource slides. The main
+presentation slides were adapted for EviRAG with the project contents,
+research question, retrieval and reranking method, ablations, transfer
+results, and the EviRAG pipeline figure.
+
 ## Compile
 
 The report uses the EACL 2023 style files. With a LaTeX installation:
