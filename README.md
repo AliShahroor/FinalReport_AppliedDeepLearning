@@ -27,13 +27,12 @@ Ali Shahroor and Mohammed Al-Ani contributed equally.
 
 ## Presentation deck
 
-- [EviRAG Slidesgo edited working deck](EviRAG_Slidesgo_Edited_Working_Deck.pptx)
-- [Google Slides working copy](https://docs.google.com/presentation/d/1vBOTW1zYI3NryFcEKzxuagAP8AhHBUUpiUZxp-2CdrU/edit)
+- [EviRAG presentation](EviRAG_Presentation.pptx)
 
-The deck keeps the original Slidesgo attribution and resource slides. The main
-presentation slides were adapted for EviRAG with the project contents,
-research question, retrieval and reranking method, ablations, transfer
-results, and the EviRAG pipeline figure.
+The deck starts from a traditional RAG baseline, shows what we changed, then
+walks through the EviRAG pipeline stage by stage, the ablations, transfer
+results, the Kaggle result and the limits. Headings use Raleway and body text
+uses Roboto.
 
 ## Compile
 
