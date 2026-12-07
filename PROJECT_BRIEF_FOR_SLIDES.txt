@@ -541,8 +541,8 @@ Demonstration:
 
 Presentation:
 
-    EviRAG_Slidesgo_Edited_Working_Deck.pptx
-        Editable presentation deck adapted from the Slidesgo template.
+    EviRAG_Presentation.pptx
+        Final editable presentation deck.
 
 The repository also includes the anonymous EACL-style manuscript and the
 WattBot writeup verification materials. The writeup files are separate from
