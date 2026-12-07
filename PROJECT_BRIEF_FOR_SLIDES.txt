@@ -1,0 +1,836 @@
+EviRAG PROJECT BRIEF
+====================
+
+Purpose of this file
+--------------------
+This document explains the complete Applied Deep Learning project in plain
+language. It is intended as a preparation guide for the presentation, the
+course report, and a short project demonstration. It describes what the
+project asks, how the system works, what was measured, what the repository
+contains, how to explain the deep-learning contribution, and which claims are
+safe to make.
+
+The central idea
+----------------
+The project studies whether a retrieval-augmented generation system can answer
+scientific questions more reliably when it is forced to retrieve, check, and
+format evidence before producing its final answer.
+
+The system is called EviRAG. The name means evidence-first retrieval-augmented
+generation. The short explanation is:
+
+    EviRAG retrieves scientific evidence, uses neural models to rank the most
+    useful passages, asks a language model for a structured answer, and then
+    checks the answer's format, units, citations, and abstention decision.
+
+The project is not only about making a language model sound fluent. It is about
+making the answer inspectable. A good answer must contain the right value, use
+the right unit, point to the right source, and avoid inventing an answer when
+the evidence is insufficient.
+
+Project title and identity
+--------------------------
+Recommended title:
+
+    EviRAG: Evidence Before Answers for Precision-Critical Scientific QA
+
+Short title for slides and tables:
+
+    EviRAG
+
+Team:
+
+    Ali Shahroor
+    Mohammed Al-Ani
+
+Both students contributed equally. The course affiliation is Hamad Bin
+Khalifa University. Dr. Yin Yang is the course professor and supervisor.
+
+The Kaggle team name used for the WattBot submission is Team EviRAG. The
+recorded public WattBot 2026 score is 0.966. The leaderboard is a blind public
+evaluation and used approximately 56 percent of the test set, so the paper
+reports the score without claiming a private final rank unless that rank is
+officially available.
+
+The course motivation
+---------------------
+The Applied Deep Learning course asks students to apply a deep-learning
+method, evaluate it carefully, and report the result. A Kaggle benchmark is an
+acceptable project setting if the score and ranking are reported. The project
+therefore uses WattBot 2026 as the main external benchmark and adds controlled
+local experiments so that the project is more than a single leaderboard
+number.
+
+The project demonstrates deep learning through several components:
+
+1. Neural dense retrieval represents questions and scientific passages in an
+   embedding space.
+2. A neural reranker scores a question and a candidate passage together.
+3. A large language model generates a structured answer from the selected
+   evidence.
+4. LoRA fine-tuning is used in a source-disjoint experiment.
+5. The system is evaluated on several scientific QA and evidence-retrieval
+   datasets.
+
+The project also includes non-neural components. BM25, reciprocal-rank fusion,
+deterministic normalization, schema validation, and the official scorers are
+important because a reliable deep-learning system usually combines learned
+models with explicit checks.
+
+The research question
+---------------------
+The main research question is:
+
+    When scientific QA is evaluated jointly on answer values and citations,
+    how much improvement comes from retrieval quality, neural reranking,
+    structured generation, context control, and deterministic validation?
+
+In simple terms:
+
+    Is a larger language model enough, or does the way we select and check
+    evidence matter just as much?
+
+The project does not claim that EviRAG solves hallucination in general. The
+more precise claim is that it makes several reliability failures measurable:
+wrong answers, wrong units, unsupported citations, malformed outputs, and
+answers given when the evidence is insufficient.
+
+Why scientific QA is difficult
+-------------------------------
+The questions are not all simple lookup questions. The benchmark includes:
+
+1. Direct extraction: finding a named entity or a value stated in a paper.
+2. Numerical calculation: combining values from one or more papers.
+3. Unit conversion: converting energy, carbon, water, time, or other units.
+4. Table reading: identifying the correct row, column, or configuration.
+5. Figure reading: estimating a value from a scientific plot.
+6. Cross-paper synthesis: using evidence from multiple sources.
+7. Reconciliation: reporting multiple source values instead of selecting one.
+8. Unanswerable questions: refusing cleanly when the supplied evidence does
+   not support an answer.
+
+A language model can give a fluent answer while failing any of these tasks. It
+can also cite a relevant-looking paper that does not actually support the
+number it produced. This is why the project evaluates answer value and source
+quality together.
+
+The datasets
+------------
+
+1. WattBot 2026
+----------------
+WattBot 2026 is the main benchmark. It contains scientific questions about
+the energy, carbon, water, and infrastructure costs of artificial intelligence,
+paired with a corpus of scientific papers and reports.
+
+The system returns an answer value, answer unit, source identifiers,
+supporting material, and an explanation. The official local scorer gives the
+largest weight to answer-value correctness and also scores citation overlap and
+clean handling of unanswerable questions.
+
+The local score is:
+
+    Score = 0.75 answer value
+            + 0.20 citation overlap
+            + 0.05 abstention quality
+
+The hidden Kaggle labels cannot be downloaded, so the blind public score is
+not reproducible by running the local scorer. This distinction is important in
+the presentation:
+
+    Local experiments are reproducible from saved predictions and scorers.
+    The Kaggle score is an external blind evaluation.
+
+Recorded WattBot 2026 result:
+
+    Public score: 0.966
+    Public evaluation: approximately 56 percent of the test data
+    Team name: EviRAG
+
+The public leaderboard changed over time, so the presentation should use the
+archived screenshot and the recorded score rather than implying that a later
+leaderboard state is the same evaluation.
+
+2. WattBot 2025
+----------------
+WattBot 2025 is a related earlier-year transfer set with 41 labeled questions.
+It tests whether the pipeline can work when the questions and source material
+come from a different year.
+
+The transfer result is reported in two stages:
+
+    Original generation: overall score 0.731
+    Range and unit normalization: overall score 0.767
+    Plus reciprocal conversion: overall score 0.786
+
+The final transfer result also has citation F1 of 0.843 and unanswerable-
+question agreement of 1.000.
+
+The correct interpretation is not “the system solves every WattBot year.” The
+correct interpretation is:
+
+    A pipeline developed for WattBot 2026 transfers reasonably to a small
+    cross-year set, and deterministic answer normalization recovers a visible
+    amount of performance. Remaining errors involve substantive numerical
+    reasoning, source selection, and cross-paper interpretation.
+
+3. SciFact
+----------
+SciFact is a scientific claim-verification dataset. The input is a scientific
+claim and the task is to retrieve evidence-bearing abstracts. In this project,
+SciFact is used as a retrieval-only diagnostic rather than as a full WattBot
+schema evaluation.
+
+The saved comparison contains 188 claims and 5,183 documents. Recall@1 is used
+because the question is whether the correct evidence appears early in the
+retrieval ranking.
+
+Recorded retrieval results:
+
+    BM25: approximately 70.21 percent Recall@1
+    BM25 plus dense fusion: approximately 68.28 percent Recall@1
+    BM25 plus dense fusion plus Qwen3-Reranker-8B: 82.77 percent Recall@1
+
+The dense-fusion result being lower than BM25 at rank one is not a mistake. It
+is an informative result showing that combining rankings can disturb a strong
+lexical first hit. Neural reranking restores the ranking quality in this
+experiment.
+
+4. QASPER
+---------
+QASPER is a full-paper scientific question-answering dataset. It contains
+information-seeking questions over research papers and has its own answer and
+evidence format.
+
+The saved development evaluation contains:
+
+    1,005 questions
+    281 papers
+    927 answerable questions for the retrieval diagnostic
+
+The transfer adapter uses BM25 paragraph retrieval, a QASPER-specific
+structured output format, and the official QASPER scorer in text-evidence-only
+mode.
+
+Recorded QASPER results:
+
+    Answer F1: 0.458
+    Evidence F1: 0.530
+    BM25 Recall@1: 23.62 percent
+    BM25 Recall@5: 62.46 percent
+    BM25 Recall@10: 78.75 percent
+
+QASPER is a separate evaluation contract. Its scores must not be presented as
+WattBot scores. The useful claim is that the evidence-retrieval idea can be
+adapted to a different scientific full-paper QA task, but answer formatting and
+task-specific adaptation remain important.
+
+The method in plain language
+----------------------------
+
+Step 1: prepare the scientific corpus
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+The PDF papers are converted into searchable text chunks. Page and section
+information are kept so that the system can preserve evidence provenance.
+Tables and figures are difficult because they may contain values that do not
+appear as ordinary sentences. The corpus therefore keeps page-aware evidence
+and records source identifiers.
+
+Step 2: retrieve candidate evidence
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+The system uses two retrieval views.
+
+BM25 is a lexical search method. It gives a higher score when the query and a
+passage share informative words. It is strong when the question uses wording
+similar to the source.
+
+Dense retrieval is a neural search method. A question encoder and a passage
+encoder map text to vectors. Passages with similar vectors are treated as
+semantically related even when they do not use the exact same wording.
+
+The two ranked lists are combined with reciprocal-rank fusion. This creates a
+candidate set containing both exact-word matches and semantic matches.
+
+Step 3: rerank candidates with a neural model
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+The candidate passages are then scored by Qwen3-Reranker-8B. Unlike a basic
+embedding search, the reranker sees the question and passage together. It can
+judge whether the passage actually addresses the question rather than merely
+sharing topic words.
+
+In the project tables, “reranker” means this neural question-passage scoring
+stage. It is not a second answer generator.
+
+Step 4: control the evidence budget
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+The generator does not receive every retrieved passage. The experiment varies
+the number of passages supplied to the generator.
+
+The strongest held-out evidence-budget condition uses the top three reranked
+passages. Passing more material can introduce irrelevant or conflicting text.
+This is why “more context” is not automatically better.
+
+Step 5: generate a structured answer
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Qwen3.5-27B receives the question and the selected evidence. It is instructed
+to return a fixed record containing:
+
+    answer value
+    answer unit
+    reference identifiers
+    supporting material
+    explanation
+
+Structured output is useful because the scorer needs fields, not only a prose
+paragraph.
+
+Step 6: repair and validate the output
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+The output parser checks whether the required structure was produced. If a
+reasoning-mode response stops before returning valid JSON, a direct repair path
+asks for the answer record again.
+
+The deterministic validation layer checks:
+
+    citation identifiers
+    answer units
+    numeric ranges
+    list versus range formatting
+    abstention behavior
+    required fields
+
+The normalizer handles representational errors only when the transformation is
+defined by the question unit and answer format. It does not use hidden labels
+and does not replace a substantive answer with a manually selected value.
+
+What the deep-learning parts contribute
+---------------------------------------
+
+Dense retrieval:
+    Recovers semantically related passages when wording differs.
+
+Neural reranking:
+    Scores the question and evidence passage together and improves early
+    retrieval quality on the transfer diagnostics.
+
+Large language model generation:
+    Reads the selected evidence and produces an answer, citation set, and
+    explanation in a fixed schema.
+
+LoRA adaptation:
+    Tests whether lightweight task adaptation helps when evaluation sources are
+    held out by citation-connected group.
+
+Model comparisons:
+    Qwen3.5-27B is the primary generator in the controlled local experiments.
+    Additional frozen-evidence generator diagnostics include Qwen3.5-27B with
+    LoRA, Kimi K3.1 Pro, Gemini 3.8 Flash, GPT-6.1 Terra, GLM-5.3 Flash,
+    Nemotron 3 Ultra 550B, and Dots3 Note Preview. These rows are diagnostics
+    with a smaller fixed fold, not interchangeable full-dataset leaderboard
+    results.
+
+Main measured results
+---------------------
+
+1. Generator and output policy
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+    Qwen3.5 thinking: overall 0.6824
+    Qwen3.5 plus direct repair: overall 0.7827
+    Qwen3.5 plus conservative recovery: overall 0.7831
+    Qwen3.6 direct generator: overall 0.7450
+
+The main lesson is that output reliability matters. Direct repair improves the
+development score by about 0.1003 compared with always-on thinking. The gain is
+not presented as proof that repair is universally better; it is a controlled
+result under the fixed evidence and scoring setup.
+
+2. Evidence-budget ablation
+~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+All conditions use the same 75-question source-disjoint fold and the same
+Qwen3.5-27B generator.
+
+    BM25 only: overall 0.580
+    Hybrid retrieval: overall 0.709
+    Full reranker, top 12: overall 0.710
+    Full reranker, top 6: overall 0.687
+    EviRAG-Top3: overall 0.761
+
+The result supports a focused conclusion: combining retrieval signals helps,
+but the final evidence budget also matters. The top-three condition is the
+preferred configuration in this study because it performed best on the tested
+held-out fold.
+
+3. Source-disjoint generalization
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+The source-disjoint experiment keeps citation-connected source groups in one
+fold, so a paper cannot appear in both training and validation groups.
+
+On the first 75-question fold:
+
+    Base EviRAG: overall 0.865
+    EviRAG plus LoRA: overall 0.835
+
+Five grouped LoRA folds produce:
+
+    0.835, 0.793, 0.473, 0.827, 0.869
+    Macro-average: 0.759
+    Standard deviation: 0.162
+    Bootstrap diagnostic interval: approximately [0.615, 0.844]
+
+This result is important because it prevents an overly strong generalization
+claim. The system transfers well to some unseen-source mixtures but struggles
+on at least one. The right wording is “source-disjoint generalization is
+measurable but variable,” not “the system generalizes uniformly.”
+
+4. Retrieval transfer
+~~~~~~~~~~~~~~~~~~~~~~
+
+Retrieval Recall@1 results:
+
+    Dataset          BM25       BM25+dense       + neural reranker
+    WattBot 2025     75.61      66.67            80.77
+    SciFact          70.20      68.28            82.77
+
+The reranker condition gives the highest Recall@1 on both transfer datasets.
+The intermediate hybrid condition is not always best at rank one, which is a
+useful negative result rather than something to hide.
+
+5. WattBot 2025 normalization
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+    Original generation: overall 0.731
+    Range/unit normalization: overall 0.767
+    Plus reciprocal conversion: overall 0.786
+
+This shows that some cross-year errors are answer-representation errors rather
+than failures to find the source. It also shows why deterministic validation is
+a meaningful part of the method.
+
+6. External benchmark
+~~~~~~~~~~~~~~~~~~~~~
+
+    WattBot 2026 public Kaggle score: 0.966
+
+This is the headline external result. It should be described as a recorded
+public blind-test score. Local development scores and transfer scores should
+remain separate from it.
+
+Error analysis
+--------------
+The held-out diagnostic uses a conservative automatic categorization. It is
+not a human-validated annotation scheme.
+
+On 75 source-disjoint questions:
+
+    No primary error detected: 53 cases, 70.7 percent
+    Structured reasoning: 8 cases, 10.7 percent
+    Citation-only: 8 cases, 10.7 percent
+    Retrieval risk: 3 cases, 4.0 percent
+    Abstention: 3 cases, 4.0 percent
+
+“Retrieval risk” means that a gold source was absent from the saved candidate
+set. It does not prove retrieval caused the final error. “Structured
+reasoning” includes table, figure, arithmetic, cross-paper, and reconciliation
+questions identified by the dataset metadata and diagnostic rules.
+
+The safest presentation wording is:
+
+    The automatic analysis is a diagnostic triage, not a human error
+    annotation. It indicates that structured reasoning and citation handling
+    are larger actionable groups than retrieval absence alone.
+
+Do not say that the categories are ground-truth human labels unless a separate
+blind human audit has actually been completed.
+
+What is in the GitHub repository
+--------------------------------
+
+Repository:
+
+    https://github.com/AliShahroor/FinalReport_AppliedDeepLearning
+
+Main report files:
+
+    main.tex
+        Source for the university report. It contains the full method,
+        experiments, tables, limitations, ethics statement, and bibliography
+        references.
+
+    custom.bib
+        Bibliography for the university report.
+
+    evidencefirst_course_report.pdf
+        Compiled course-report PDF.
+
+    eacl/
+        Anonymous ACL/EACL-style manuscript source and compiled PDF.
+
+Figures:
+
+    figures/image.png
+        Main evidence-controlled pipeline figure.
+
+    figures/pipeline.pdf
+        PDF version of the pipeline figure.
+
+    figures/retrieval_r1.pdf
+        Retrieval Recall@1 and QASPER retrieval diagnostic figure.
+
+    figures/normalization.pdf
+        WattBot 2025 score before and after deterministic normalization.
+
+    figures/kaggle_leaderboard.png
+        Archived public leaderboard evidence associated with the recorded
+        WattBot result.
+
+    figures/wattbot2026_leaderboard_snapshot_2026-12-05.png
+        Later archived leaderboard snapshot. It is supplementary historical
+        evidence and should not replace the recorded 0.966 result.
+
+Code:
+
+    code/README.md
+        Reproducibility guide and explanation of API boundaries.
+
+    code/Score.py
+        Deterministic WattBot-style scorer.
+
+    code/reproducibility_check.py
+        No-API smoke test. It checks the scorer, archived result summaries, and
+        helper behavior.
+
+    code/evirag_reproducibility_check.ipynb
+        Executed notebook version of the reproducibility check.
+
+    code/limit_retrieval_candidates.py
+        Keeps the top k reranked evidence passages.
+
+    code/error_analysis.py
+        Recreates the conservative diagnostic error categories when the gold,
+        prediction, and retrieval-manifest files are available.
+
+    code/confidence_intervals.py
+        Computes bootstrap diagnostics over grouped source-disjoint folds.
+
+    code/evaluate_external_generalization.py
+        Evaluation helper for transfer outputs.
+
+    code/prepare_wattbot2025.py
+        Prepares WattBot 2025 transfer data.
+
+    code/prepare_scifact_wattbot.py
+        Converts SciFact material into the retrieval-transfer format.
+
+    code/pipeline/
+        Full pipeline scripts for corpus extraction, hybrid candidate building,
+        reranking, generation, post-processing, and QASPER evaluation.
+
+    code/results/
+        Archived summaries for evidence-budget ablations, five-fold source-
+        disjoint experiments, confidence intervals, error analysis, model
+        diagnostics, and transfer scores.
+
+Demonstration:
+
+    demo/index.html
+        API-free animated step-by-step browser demo for the oral presentation.
+        It is intended to explain the stages visually without requiring a live
+        model endpoint.
+
+Presentation:
+
+    EviRAG_Slidesgo_Edited_Working_Deck.pptx
+        Editable presentation deck adapted from the Slidesgo template.
+
+The repository also includes the anonymous EACL-style manuscript and the
+WattBot writeup verification materials. The writeup files are separate from
+the course presentation and should be used only when discussing competition
+verification and reproducibility.
+
+How to reproduce the safe local path
+-------------------------------------
+The recommended reproducibility path does not need an API key, GPU, Kaggle
+access, or hosted model calls.
+
+From the repository root:
+
+    python3 -m pip install -r code/requirements-minimal.txt
+    python3 code/reproducibility_check.py
+
+The expected result is:
+
+    EviRAG no-API reproducibility check: PASS
+
+The deterministic scorer can be run as:
+
+    python3 code/Score.py path/to/val_gold.csv path/to/predictions.csv
+
+The evidence-budget operation can be reproduced as:
+
+    python3 code/limit_retrieval_candidates.py \
+      --input reranked.jsonl \
+      --output reranked_top3.jsonl \
+      --k 3
+
+The full local pipeline needs large source documents, processed chunks, model
+weights, and a suitable GPU. Those large assets are intentionally not stored
+in the report repository. The saved predictions and summaries allow the main
+reported local analyses to be checked without recreating every expensive
+generation run.
+
+API and secret-key policy
+-------------------------
+Hosted-model calls are optional diagnostics. They require a user-owned API key
+provided through an environment variable such as OPENROUTER_API_KEY. No key is
+stored in the repository. A key must never be printed, committed, placed in a
+notebook output, or included in the slides.
+
+The course demonstration should use the API-free HTML demo and saved outputs.
+This makes the presentation reliable even when there is no network access or a
+provider quota has expired.
+
+What to say about the Kaggle result
+-----------------------------------
+Recommended wording:
+
+    We evaluated EviRAG on WattBot 2026, a blind Kaggle benchmark for
+    scientific questions about the environmental cost of AI. Our recorded
+    public submission achieved 0.966 under the competition's joint
+    answer-and-citation metric. Because the public leaderboard represents only
+    part of the hidden test, we report the score as a public blind-test result
+    and keep the local component experiments separate.
+
+Avoid saying:
+
+    We achieved a guaranteed final rank.
+    The public score proves every component caused the improvement.
+    The model is universally reliable.
+    The hidden labels can be reproduced locally.
+
+What to say about the generalization results
+---------------------------------------------
+Recommended wording:
+
+    We tested transfer in three ways. WattBot 2025 measures cross-year
+    scientific QA, SciFact measures evidence retrieval for claim verification,
+    and QASPER measures full-paper scientific QA under its own official
+    scoring contract. The retrieval components transfer strongly in the
+    retrieval diagnostics, while QASPER answer quality is lower and requires a
+    task-specific adapter. This shows both the promise and the limits of
+    generalization.
+
+The most important nuance is that the datasets do not share one metric:
+
+    WattBot uses a joint answer-and-citation score.
+    SciFact uses retrieval recall in this project.
+    QASPER uses official Answer F1 and Evidence F1.
+
+Therefore, the numbers should be shown in separate columns or separate panels,
+not ranked as if they were the same score.
+
+Recommended slide story
+------------------------
+
+Slide 1: Title
+~~~~~~~~~~~~~~
+Title: EviRAG: Evidence Before Answers
+Subtitle: Precision-critical scientific question answering
+Names: Ali Shahroor and Mohammed Al-Ani
+Affiliation: Applied Deep Learning, Hamad Bin Khalifa University
+
+Speaker point: “Our project asks whether a language model becomes more
+reliable when evidence retrieval and validation are treated as explicit parts
+of the system.”
+
+Slide 2: Why this matters
+~~~~~~~~~~~~~~~~~~~~~~~~~
+Show three failure types:
+
+    Wrong source
+    Wrong value
+    Unsupported citation
+
+Speaker point: “A fluent answer can still be wrong in a way that matters for
+scientific and environmental claims.”
+
+Slide 3: Research question
+~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Show the one-sentence question, not a paragraph.
+
+Speaker point: “We separate retrieval, generation, context size, and output
+validation so we can see where reliability gains come from.”
+
+Slide 4: What is WattBot?
+~~~~~~~~~~~~~~~~~~~~~~~~~~
+Show a simple description of the corpus and task types. Mention that the
+questions involve energy, carbon, water, tables, figures, calculations, and
+unanswerable cases.
+
+Slide 5: EviRAG overview
+~~~~~~~~~~~~~~~~~~~~~~~~
+Use the pipeline figure. Present the four stages:
+
+    Retrieve
+    Rerank
+    Generate
+    Validate
+
+Slide 6: Retrieval
+~~~~~~~~~~~~~~~~~~
+Explain BM25 in one sentence, dense retrieval in one sentence, and the neural
+reranker in one sentence. Do not put model implementation details on this
+slide.
+
+Slide 7: Structured generation
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Show the answer fields: value, unit, references, supporting material, and
+explanation. Explain that the parser and repair path protect the scorer from
+malformed outputs.
+
+Slide 8: Main local ablation
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Show the evidence-budget table or bar chart:
+
+    BM25 0.580
+    Hybrid 0.709
+    Reranked top-12 0.710
+    Reranked top-6 0.687
+    EviRAG-Top3 0.761
+
+Highlight EviRAG-Top3. Explain that more context can distract the generator.
+
+Slide 9: Output reliability
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Show the generator table:
+
+    Thinking 0.6824
+    Direct repair 0.7827
+    Conservative recovery 0.7831
+
+Speaker point: “A valid structured answer is part of task performance. Repair
+made a large difference under the fixed evidence setup.”
+
+Slide 10: Generalization
+~~~~~~~~~~~~~~~~~~~~~~~~
+Use a table with separate metrics:
+
+    WattBot 2025: 0.731 -> 0.786
+    SciFact: 70.20 -> 82.77 Recall@1 with reranking
+    QASPER: Answer F1 0.458, Evidence F1 0.530
+
+Add a note that the metrics are native to each dataset and not directly
+comparable.
+
+Slide 11: Source-disjoint evaluation
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Show the five grouped fold values and the macro average 0.759 +/- 0.162.
+Explain that generalization varies across source mixtures.
+
+Slide 12: Kaggle result
+~~~~~~~~~~~~~~~~~~~~~~~
+Show the recorded public score 0.966 and the archived leaderboard evidence.
+Make the blind public-test caveat visible in small text.
+
+Slide 13: Error analysis
+~~~~~~~~~~~~~~~~~~~~~~~
+Show the five diagnostic categories. State that the labels are automatic
+diagnostic indicators, not independent human annotations.
+
+Slide 14: Limitations
+~~~~~~~~~~~~~~~~~~~~~
+Use four short items:
+
+    English scientific QA dominates the evaluation.
+    WattBot 2025 is small.
+    QASPER uses a task-specific adapter and text-only evidence.
+    More seeds and human error audits would strengthen the conclusions.
+
+Slide 15: Conclusion
+~~~~~~~~~~~~~~~~~~~~
+Three takeaways:
+
+    Evidence selection matters.
+    A small evidence budget can outperform more context.
+    Structured validation improves reproducibility and reliability.
+
+End with the repository link and the live demo link if available.
+
+Suggested five-minute explanation
+----------------------------------
+“Our project is about making scientific question answering more reliable. We
+used WattBot, a benchmark where the model must answer questions about the
+energy, carbon, and water costs of AI and cite the supporting papers. We call
+our system EviRAG because it puts evidence before the final answer.
+
+First, BM25 and a neural dense retriever find candidate passages. Then a neural
+reranker scores which passages are most useful for the question. A language
+model reads only a compact evidence set and returns a structured answer with a
+value, unit, citation, and explanation. Finally, deterministic checks validate
+the output and apply conservative format and unit normalization.
+
+The system achieved a recorded public WattBot 2026 score of 0.966. To study
+why it works, we ran ablations. Hybrid retrieval was much stronger than BM25
+alone on the held-out fold, and the top-three evidence condition outperformed
+larger evidence budgets. Repairing malformed outputs improved the development
+score from 0.6824 to 0.7827. This tells us that reliability is not only about
+choosing a larger generator.
+
+We then tested transfer. WattBot 2025 measures cross-year QA, SciFact measures
+retrieval, and QASPER measures full-paper QA with its own official scorer. The
+retrieval component transfers strongly, but QASPER answer quality is lower and
+needs a task-specific adapter. So our conclusion is measured: evidence-first
+design transfers across related scientific tasks, but generalization is not
+uniform and different tasks need different output contracts.
+
+The code and saved summaries are in the GitHub repository. The no-API
+reproducibility check can run without a GPU or secret key, while the expensive
+full pipeline requires the original documents, model weights, and GPU
+resources.”
+
+Limitations to acknowledge openly
+----------------------------------
+1. The main domain is English scientific QA about AI infrastructure and
+   environmental impact.
+2. WattBot 2025 has only 41 labeled questions.
+3. SciFact is retrieval-only in this project.
+4. QASPER uses a separate adapter and official scorer, so its results are not
+   directly comparable to WattBot.
+5. The source-disjoint folds have substantial variance.
+6. The five-fold LoRA study uses one fine-tuning seed.
+7. The evidence-budget result is based on one held-out fold.
+8. The automatic error categories are diagnostic rather than human-validated.
+9. Citation overlap does not fully establish textual entailment.
+10. The full system requires substantial compute for dense retrieval, reranking,
+    and generation.
+11. The blind Kaggle test labels are hidden.
+12. Hosted-model diagnostics require external providers and credentials.
+
+How to improve the project later
+---------------------------------
+The most useful future improvements would be:
+
+1. Run several random seeds for source-disjoint fine-tuning.
+2. Add a small blinded human audit by Ali and Mohammed and report agreement.
+3. Use an entailment-aware citation metric in addition to citation overlap.
+4. Measure energy and wall-clock cost for each retrieval and generation stage.
+5. Add a non-English scientific QA transfer set if the data and evaluation
+   contract are reliable.
+6. Add stronger table and figure extraction for questions where visual evidence
+   is essential.
+7. Test more complete dense-only and hybrid retrieval baselines on the same
+   candidate pool.
+
+The current project is already sufficient for the course because it contains a
+deep-learning system, a benchmark result, controlled ablations, transfer
+experiments, code, a report, and a reproducibility path. The future work list
+should be presented as honest extensions rather than as missing requirements.
+
+Final one-sentence summary
+--------------------------
+EviRAG is an evidence-first deep-learning pipeline that combines hybrid
+retrieval, neural reranking, structured language-model generation, and
+deterministic validation to improve the reliability and transferability of
+scientific question answering.
+
